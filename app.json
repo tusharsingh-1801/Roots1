@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "ROOTS",
+    "slug": "roots1",
+    "version": "0.1.0",
+    "scheme": "roots1",
+    "plugins": ["expo-router"],
+    "userInterfaceStyle": "light"
+  }
+}
