@@ -37,4 +37,4 @@ PUT /v1/profile accepts a JSON object with displayName (1–80 characters) and u
 
 Use server/ as the build context and Dockerfile as the build file. The image runs as the node user and listens on 0.0.0.0 with port 3000 or the platform PORT. Keep local development on the default loopback address. Terminate HTTPS at the hosting proxy. Set the health check to /health, which requires the database role to have table access.
 
-Inject database and Auth0 settings at runtime. For hosted deployments, set PROJECT_CA_CERT to the base64-encoded PEM of the Aiven project CA instead of mounting PG_CA_PATH. Use only the dedicated database role. Never place an administrative URI or credentials in a build argument, Git, the app bundle or logs. Use same-origin routing for web clients.
+Inject database and Auth0 settings at runtime. For hosted deployments, set PROJECT_CA_CERT to the original PEM or base64-encoded PEM of the Aiven project CA instead of mounting PG_CA_PATH. Use only the dedicated database role. Never place an administrative URI or credentials in a build argument, Git, the app bundle or logs. Use same-origin routing for web clients.

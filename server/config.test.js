@@ -11,6 +11,7 @@ test('default loopback and container port override', () => {
 
 test('hosted CA keeps TLS verification enabled and rejects missing or malformed input', () => {
   const ca = rootCertificates[0];
+  assert.deepEqual(databaseTLS({ PROJECT_CA_CERT: ca }), { ca: ca.trim(), rejectUnauthorized: true });
   assert.deepEqual(databaseTLS({ PROJECT_CA_CERT: Buffer.from(ca).toString('base64') }),
     { ca, rejectUnauthorized: true });
   assert.throws(() => databaseTLS({}));
