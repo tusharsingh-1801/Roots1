@@ -4,13 +4,14 @@ Run from this directory with Node 24. Use `npm ci` and `npm test`. The test uses
 
 ## Database
 
-Migration 001.sql was applied to the ROOTS Aiven defaultdb. On a fresh database only, run it once as the schema owner. The migration deliberately fails on a name collision.
+Migrations 001.sql and 002.sql were applied to the ROOTS Aiven defaultdb. On a fresh database only, run both once in order as the schema owner. The migration deliberately fails on a name collision.
 
 Create a dedicated login through your database administrator. For a login named roots_api, the owner can grant the following minimum application privileges on the target database.
 
 ```sql
 GRANT USAGE ON SCHEMA roots TO roots_api;
 GRANT SELECT, INSERT ON roots.users TO roots_api;
+GRANT UPDATE (display_name) ON roots.users TO roots_api;
 GRANT SELECT ON roots.permissions TO roots_api;
 ```
 
@@ -29,3 +30,5 @@ Start with `npm start`. The listener binds to loopback. Use a TLS reverse proxy 
 - GET /v1/me returns the current account ID and explicitly granted permissions.
 
 Both /v1 routes require a bearer token. There is no client permission editor. Future action endpoints must check grants on the server for each request. No automation executor is enabled.
+
+PUT /v1/profile accepts a JSON object with displayName (1–80 characters) and updates only the authenticated account. The API requires an access token, never a raw Google ID token. For web, serve /v1 on the same HTTPS origin as the app via the reverse proxy.

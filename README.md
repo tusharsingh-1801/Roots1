@@ -24,4 +24,12 @@ The optional API origin in `.env.example` is reserved for future integration. Tr
 
 ## Optional API
 
-See [server setup](server/README.md). The preview works offline. The session helper in `src/api/session.ts` is reserved for the sign-in flow. Only configure EXPO_PUBLIC_API_URL with the trusted HTTPS API origin.
+See [server setup](server/README.md). The preview works offline. The profile is protected. Examples stay public.
+
+## Hosted sign-in
+
+The adapter targets Auth0 Universal Login with a public client, authorization code flow and PKCE. Enable email registration and the google-oauth2 connection. Configure a dedicated API audience with RFC 9068 access tokens (RS256, at+jwt) and a lifetime up to one hour. Match the server issuer, JWKS and audience. Use separate native and SPA clients per build. No client secrets belong in Expo.
+
+Set the four public variables in .env.example via a local .env. AUTH_DOMAIN uses the host only. For web, set the API URL to the app HTTPS origin, proxy /v1 to the server, allow the exact web origin for token exchange, and register the origin plus /callback as a callback URL. Serve the app shell for /callback including query strings. For native, register roots1://callback and rebuild a development client with the configured scheme and SecureStore.
+
+On Home, choose Log in or Create an account. After authentication select Profile, save a display name and log out. Logout clears the app session on that device only. Native sessions use SecureStore and are revalidated at startup. Web sessions stay in memory. Expiry requires another login. Without configuration, sign-in buttons stay disabled and examples remain available.

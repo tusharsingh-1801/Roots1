@@ -1,3 +1,4 @@
+import { useSession } from '../src/auth/Session';
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { areas } from '../src/features/areas/catalog';
@@ -5,9 +6,13 @@ import { Screen } from '../src/ui/Screen';
 import { colors, gap, type } from '../src/ui/theme';
 
 export default function Welcome() {
+  const { profile } = useSession();
   return (
     <Screen>
-      <Text style={[type.label, styles.brand]}>ROOTS</Text>
+      <View style={{flexDirection: "row", justifyContent: "space-between", alignItems: "center"}}>
+        <Text style={[type.label, styles.brand]}>ROOTS</Text>
+        <Link style={type.heading} href={profile ? "/profile" : "/login"}>{profile ? "Profile" : "Log in"}</Link>
+      </View>
       <Text accessibilityRole="header" style={type.title}>Your personal{'\n'}AI universe.</Text>
       <Text style={type.body}>You decide what ROOTS can do for you.</Text>
       {Object.values(areas).map(area => (

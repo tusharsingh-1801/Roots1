@@ -8,7 +8,7 @@ export function Screen({ children }: PropsWithChildren) {
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         {children}
-        <Text style={[type.body, styles.footer]}>Preview only · No accounts connected or actions enabled</Text>
+        <Text style={[type.body, styles.footer]}>Examples only · No automations enabled</Text>
       </ScrollView>
     </SafeAreaView>
   );

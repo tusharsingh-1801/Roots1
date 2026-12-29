@@ -13,8 +13,13 @@ export function buildApi({ db, keys, issuer, audience }) {
   });
 
   api.get('/health', async () => {
-    await db.query('SELECT u.id, p.granted FROM roots.users u JOIN roots.permissions p ON p.user_id=u.id LIMIT 0');
+    await db.query('SELECT u.id, u.display_name, p.granted FROM roots.users u JOIN roots.permissions p ON p.user_id=u.id LIMIT 0');
     return { ok: true };
+  });
+
+  api.addHook('onSend', async (request, reply, payload) => {
+    reply.header('Cache-Control', 'no-store');
+    return payload;
   });
 
   api.register(async routes => {
@@ -39,13 +44,25 @@ export function buildApi({ db, keys, issuer, audience }) {
       return { ready: true };
     });
 
+    routes.put('/profile', async (req, reply) => {
+      const name = req.body?.displayName;
+      if (typeof name !== 'string' || !name.trim() || name.length > 80 || /[\x00-\x1f]/.test(name)) {
+        return reply.code(400).send({ error: 'Invalid display name' });
+      }
+      const { rows } = await db.query(
+        'UPDATE roots.users SET display_name=$3 WHERE issuer=$1 AND subject=$2 RETURNING display_name',
+        [...req.identity, name.trim()]);
+      if (!rows.length) return reply.code(404).send({ error: 'Start a session first' });
+      return { displayName: rows[0].display_name };
+    });
+
     routes.get('/me', async (req, reply) => {
       const { rows } = await db.query(
-        `SELECT u.id, p.capability FROM roots.users u
+        `SELECT u.id, u.display_name, p.capability FROM roots.users u
          LEFT JOIN roots.permissions p ON p.user_id=u.id AND p.granted
          WHERE u.issuer=$1 AND u.subject=$2 ORDER BY p.capability`, req.identity);
       if (!rows.length) return reply.code(404).send({ error: 'Start a session first' });
-      return { id: rows[0].id, permissions: rows.map(row => row.capability).filter(Boolean) };
+      return { id: rows[0].id, displayName: rows[0].display_name, permissions: rows.map(row => row.capability).filter(Boolean) };
     });
   }, { prefix: '/v1' });
   return api;

@@ -19,6 +19,7 @@ test('migration, authenticated session and permission isolation', async t => {
       .setIssuedAt().setIssuer(issuer).setAudience(aud).setExpirationTime(exp).sign(privateKey);
   assert.equal((await call(null, 'GET', '/health')).statusCode, 503);
   await db.exec(readFileSync(new URL('./001.sql', import.meta.url), 'utf8'));
+  await db.exec(readFileSync(new URL('./002.sql', import.meta.url), 'utf8'));
   assert.equal((await call(null, 'GET', '/health')).statusCode, 200);
   for (const token of [null, 'invalid', await sign('a','other'), await sign('a', audience, 1)]) {
     assert.equal((await call(token)).statusCode, 401);
@@ -28,6 +29,13 @@ test('migration, authenticated session and permission isolation', async t => {
   for (const token of [a,a,b]) assert.equal((await call(token, 'POST', '/v1/session')).statusCode, 200);
   const { id, permissions } = (await call(a)).json();
   assert.deepEqual(permissions, []);
+  const save = displayName => api.inject({ method: 'PUT', url: '/v1/profile',
+    headers: { authorization: 'Bearer ' + a }, payload: { displayName, subject: 'b' } });
+  assert.equal((await save('  ')).statusCode, 400);
+  assert.equal((await save('x'.repeat(81))).statusCode, 400);
+  assert.equal((await save('  Sam  ')).statusCode, 200);
+  assert.equal((await call(a)).json().displayName, 'Sam');
+  assert.equal((await call(b)).json().displayName, null);
   await db.query("INSERT INTO roots.permissions(user_id,capability,granted) VALUES ($1,'notes.read',true),($1,'notes.write',false)", [id]);
   assert.deepEqual((await call(a)).json().permissions, ['notes.read']);
   assert.notEqual((await call(b)).json().id, id);
