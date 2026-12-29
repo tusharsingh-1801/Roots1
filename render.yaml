@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: roots1-api
+    runtime: docker
+    plan: free
+    branch: main
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PGHOST
+        sync: false
+      - key: PGPORT
+        sync: false
+      - key: PGDATABASE
+        value: defaultdb
+      - key: PGUSER
+        value: roots_api
+      - key: PGPASSWORD
+        sync: false
+      - key: PROJECT_CA_CERT
+        sync: false
+      - key: AUTH_ISSUER
+        sync: false
+      - key: AUTH_AUDIENCE
+        value: https://roots1.api
+      - key: AUTH_JWKS_URL
+        sync: false
