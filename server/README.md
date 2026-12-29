@@ -32,3 +32,9 @@ Start with `npm start`. The listener binds to loopback. Use a TLS reverse proxy 
 Both /v1 routes require a bearer token. There is no client permission editor. Future action endpoints must check grants on the server for each request. No automation executor is enabled.
 
 PUT /v1/profile accepts a JSON object with displayName (1–80 characters) and updates only the authenticated account. The API requires an access token, never a raw Google ID token. For web, serve /v1 on the same HTTPS origin as the app via the reverse proxy.
+
+## Container deployment
+
+Use server/ as the build context and Dockerfile as the build file. The image runs as the node user and listens on 0.0.0.0 with port 3000 or the platform PORT. Keep local development on the default loopback address. Terminate HTTPS at the hosting proxy. Set the health check to /health, which requires the database role to have table access.
+
+Inject database and Auth0 settings at runtime. For hosted deployments, set PROJECT_CA_CERT to the base64-encoded PEM of the Aiven project CA instead of mounting PG_CA_PATH. Use only the dedicated database role. Never place an administrative URI or credentials in a build argument, Git, the app bundle or logs. Use same-origin routing for web clients.

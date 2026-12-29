@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { databaseTLS, listener } from './config.js';
 import pg from 'pg';
 import { createRemoteJWKSet } from 'jose';
 import { buildApi } from './api.js';
@@ -20,7 +20,7 @@ if (user === 'avnadmin' || user === 'postgres') throw new Error('Use a dedicated
 const db = new pg.Pool({
   host: required('PGHOST'), port: Number(required('PGPORT')), database: required('PGDATABASE'),
   user, password: required('PGPASSWORD'),
-  ssl: { ca: readFileSync(required('PG_CA_PATH'), 'utf8'), rejectUnauthorized: true },
+  ssl: databaseTLS(process.env),
   max: 5, connectionTimeoutMillis: 5000, query_timeout: 8000,
 });
 const api = buildApi({
@@ -29,4 +29,4 @@ const api = buildApi({
 });
 api.addHook('onClose', () => db.end());
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => api.close());
-await api.listen({ host: '127.0.0.1', port: Number(process.env.PORT || 3000) });
+await api.listen(listener(process.env));
